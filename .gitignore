@@ -13,3 +13,9 @@ frontend/build/
 
 # OS
 .DS_Store
+
+# Scraped data
+backend/pricecompare.db*
+backend/images_cache/
+.pytest_cache/
+frontend/dist/
