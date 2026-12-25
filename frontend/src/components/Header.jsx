@@ -1,87 +1,64 @@
-// export default function Header({ searchQuery, setSearchQuery }) {
-//   return (
-//     <header
-//       style={{
-//         display: "flex",
-//         justifyContent: "space-between",
-//         alignItems: "center",
-//         padding: "1rem 2rem",
-//         background: "linear-gradient(90deg,#0f172a,#111827)",
-//         boxShadow: "0 6px 18px rgba(2,6,23,0.6)",
-//       }}
-//     >
-//       <h1
-//         style={{
-//           margin: 0,
-//           fontSize: "1.6rem",
-//           fontWeight: 800,
-//           color: "#ffffff",
-//           letterSpacing: "-0.02em",
-//         }}
-//       >
-//         Price
-//         <span style={{ color: "#3b82f6", marginLeft: 6 }}>Compare</span>
-//       </h1>
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { get } from "../api";
+import { useDebouncedText, useFilters } from "../hooks";
+import Icon from "./Icon";
 
-//       <input
-//         type="text"
-//         value={searchQuery}
-//         onChange={(e) => setSearchQuery(e.target.value)}
-//         placeholder="Search products..."
-//         style={{
-//           background: "#2d52a225",
-//           border: "1px solid rgba(255,255,255,0.06)",
-//           borderRadius: 9999,
-//           padding: "0.5rem 0.9rem",
-//           width: "16rem",
-//           outline: "none",
-//           boxShadow: "0 1px 3px rgba(0,0,0,0.4)",
-//         }}
-//       />
-//     </header>
-//   );
-// }
+export default function Header() {
+  const [filters, setFilters] = useFilters();
+  const [text, setText, flush] = useDebouncedText(filters.q, (q) => setFilters({ q: q.trim() }, { replace: true }));
+  const { data } = useQuery({ queryKey: ["home"], queryFn: ({ signal }) => get("/home", signal) });
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme || "light");
 
+  const switchTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    setTheme(next);
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      // Private browsing: the choice lasts until the tab closes.
+    }
+  };
 
-import "./Header.css";
-
-export default function Header({
-  searchQuery,
-  setSearchQuery,
-  comparisonCount,
-  onShowComparison
-}) {
   return (
-    <header className="header">
-      <div className="header-container">
-        {/* Logo */}
-        <div className="logo">
-          <h1>
-            Price<span>Compare</span>
-          </h1>
-          <p className="tagline">Find the best deals instantly</p>
-        </div>
-
-        {/* Search Bar */}
-        <div className="search-container">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search products..."
-            className="search-input"
-          />
-          <span className="search-icon">🔍</span>
-        </div>
-
-        {/* Comparison Button */}
-        {comparisonCount > 0 && (
-          <button className="btn-comparison-header" onClick={onShowComparison}>
-            <span className="comparison-icon">⚖</span>
-            <span className="comparison-count">{comparisonCount}</span>
-          </button>
-        )}
-      </div>
+    <header className="header glass">
+      <Link to="/" className="logo" aria-label="PriceCompare home">
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+        <span>PriceCompare</span>
+      </Link>
+      <form
+        className="search" role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          flush();
+          event.currentTarget.querySelector("input").blur();
+        }}
+      >
+        <select
+          aria-label="Category" value={filters.category}
+          onChange={(event) => setFilters({ category: event.target.value })}
+        >
+          <option value="">All categories</option>
+          {data?.categories.map((c) => (
+            <option key={c.slug} value={c.slug}>{c.name} ({c.count})</option>
+          ))}
+        </select>
+        <input
+          type="search" aria-label="Search products" placeholder="Search products" enterKeyHint="search"
+          autoComplete="off" maxLength={100} value={text} onChange={(event) => setText(event.target.value)}
+        />
+        <button type="submit" className="round" aria-label="Search">
+          <Icon name="search" />
+        </button>
+      </form>
+      <button
+        type="button" className="round" onClick={switchTheme}
+        aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"}
+      >
+        <Icon name={theme === "dark" ? "sun" : "moon"} />
+      </button>
     </header>
   );
 }
