@@ -553,26 +553,27 @@ def scrape_all_sources():
     # - Newegg API
     
     # Try Amazon scraper (may fail due to blocking)
-    # try:
-    #     amazon_scraper = AmazonScraper()
-    #     amazon_products = amazon_scraper.scrape()
-    #     all_products.extend(amazon_products)
-    #     logger.info(f"Scraped {len(amazon_products)} products from Amazon")
-    # except Exception as e:
-    #     logger.error(f"Amazon scraping failed: {str(e)}")
+    try:
+        amazon_scraper = AmazonScraper()
+        amazon_products = amazon_scraper.scrape()
+        all_products.extend(amazon_products)
+        logger.info(f"Scraped {len(amazon_products)} products from Amazon")
+    except Exception as e:
+        logger.error(f"Amazon scraping failed: {str(e)}")
     
     # Try BestBuy scraper (may fail due to blocking)
-    # try:
-    #     bestbuy_scraper = BestBuyScraper()
-    #     bestbuy_products = bestbuy_scraper.scrape()
-    #     all_products.extend(bestbuy_products)
-    #     logger.info(f"Scraped {len(bestbuy_products)} products from BestBuy")
-    # except Exception as e:
-    #     logger.error(f"BestBuy scraping failed: {str(e)}")
+    try:
+        bestbuy_scraper = BestBuyScraper()
+        bestbuy_products = bestbuy_scraper.scrape()
+        all_products.extend(bestbuy_products)
+        logger.info(f"Scraped {len(bestbuy_products)} products from BestBuy")
+    except Exception as e:
+        logger.error(f"BestBuy scraping failed: {str(e)}")
     
     # Insert dummy data
-    dummy_products = generate_dummy_data()
-    for product in dummy_products:
+    # products = generate_dummy_data()
+    products = all_products if all_products else generate_dummy_data()
+    for product in products:
         insert_product(
             name=product['name'],
             price=product['price'],
@@ -589,5 +590,6 @@ def scrape_all_sources():
 
 if __name__ == "__main__":
     init_db()
-    scrape_and_insert_dummy_data()
+    # scrape_and_insert_dummy_data()
+    scrape_all_sources()
     logger.info("Scraping complete!")
